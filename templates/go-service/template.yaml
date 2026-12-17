@@ -75,7 +75,7 @@ spec:
       input:
         repoUrl: github.com?owner=pablomartinvelasco&repo=idp-tfg
         token: ${{ secrets.GITHUB_USER_TOKEN }}
-        targetBranchName: main
+        targetBranchName: codex/pec3-validacion
         branchName: scaffold/${{ parameters.name }}
         title: Alta GitOps de ${{ parameters.name }}
         description: Comprueba la CI del servicio y la disponibilidad de su imagen SHA en GHCR antes de fusionar.
