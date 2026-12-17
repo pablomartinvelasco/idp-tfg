@@ -15,4 +15,4 @@ resources:
 images:
   # Imagen construida por .github/workflows/portal.yaml; etiqueta = SHA del commit de idp-tfg.
   - name: ghcr.io/pablomartinvelasco/idp-tfg/portal
-    newTag: 5de35b7dbbf87c8b0c1415d8a85b8ddc170cdbfb
+    newTag: 0ce49096f80d60e052e6e7ffc614a95daea0c1c1
