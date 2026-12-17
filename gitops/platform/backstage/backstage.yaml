@@ -43,7 +43,7 @@ spec:
               value: backstage
             # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml).
             - name: CATALOG_GIT_REVISION
-              value: 5542d13ffabfa8ddd1964fcb22ba70278ec86eb1
+              value: 45e997bba7a681f41e8e33a73f45855e616297e4
           # POSTGRES_PASSWORD, AUTH_GITHUB_CLIENT_ID, AUTH_GITHUB_CLIENT_SECRET y GITHUB_TOKEN.
           envFrom:
             - secretRef:
