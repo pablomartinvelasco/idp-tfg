@@ -11,10 +11,17 @@ configs:
   cm:
     # Sin terminal web en los pods desde la interfaz.
     exec.enabled: false
-    # Usuario admin local hasta definir perfiles (RBAC de Argo CD, S11; docs/seguridad.md).
+    # La cuenta de administración mantiene el acceso de la plataforma.
     admin.enabled: true
+    accounts.developer: login, apiKey
     # Comprobación periódica de cambios en Git (valor por defecto del chart, explícito por RNF-02).
     timeout.reconciliation: 120s
+
+  rbac:
+    policy.default: role:authenticated
+    policy.csv: |
+      p, role:service-reader, applications, get, services/*, allow
+      g, developer, role:service-reader
 
 dex:
   enabled: false

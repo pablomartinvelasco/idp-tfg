@@ -4,7 +4,21 @@ Documento vivo para retomar el trabajo entre sesiones. Registra el estado real (
 verificado / pendiente), las decisiones y las incidencias. Las decisiones de arquitectura se
 detallan en `docs/adr/`.
 
-## Estado actual (15/11/2026, revisión `f3ac349`)
+## Avance de PEC3 (17/12/2026)
+
+La PEC1 fija el hito de PEC3 al cierre de S12. Incluye la primera alta de autoservicio, observabilidad, autorización por perfiles y validación de la integración. La prueba formal de reconstrucción desde entorno limpio pertenece a S13. El avance de planificación y la cobertura de pruebas se contabilizan por separado.
+
+| Bloque | Estado y evidencia |
+|---|---|
+| Regresión de la plataforma PEC2 | make verify ejecutado sobre el laboratorio existente: clúster, Argo CD, portal, RBAC de la ServiceAccount y los cuatro despliegues de los servicios verificados. |
+| S9 · PA-08 | Plantilla Go, CI, generación de overlays y descubrimiento de fichas desde GitOps implementados. Verificados go vet, go test, el render de dev y staging y las expresiones de alta y recuperación. Pendiente una ejecución con GitHub y evidencias del repositorio, PR, ficha y URLs. |
+| S10 · PA-09 | Chart 93.4.0, ServiceMonitor, dashboard y enlaces de la ficha implementados. Helm ha renderizado de forma determinista el dashboard, el ServiceMonitor y el Ingress. En kind temporal se detectó y corrigió un Secret requerido por el operador con la admisión desactivada. En el segundo intento arrancaron el operador y kube-state-metrics. Grafana seguía descargando su imagen y Prometheus seguía inicializándose a los 7 minutos. Se retiró el clúster temporal. Pendiente la comprobación de las cuatro señales con tráfico y del enlace desde el portal. |
+| S11 · PA-11 | Política de Backstage y RBAC local de Argo CD en el código. TypeScript superado. El evaluador de Argo CD concede lectura de Applications de services y deniega sincronizar, crear o leer Applications de plataforma. Prueba con cuentas reales pendiente. |
+| S13 · PA-12 y PA-14 | Pendientes. Registrar el arranque desde clon nuevo y la prueba de uso de la guía por separado. |
+| DX | Baseline y reglas en [metodología DX](metodologia-dx.md). Análisis comprobado con un CSV sintético temporal. Mediciones reales pendientes de S9 y S10. |
+| Memoria | Borrador de [estado del arte](estado-del-arte.md) con literatura sobre plataformas internas, DX y GitOps. |
+
+## Estado de cierre de PEC2 (15/11/2026, revisión `f3ac349`)
 
 **PEC2 — S7 y S8 cerradas; PA-06, PA-07 y PA-10 superadas (9/14 pruebas; 7/11 críticas).** `main` local se avanzó (fast-forward)
 a `origin/main` (`bff74c8`, PR #3 de S7). Cambios fusionados en `main` por los PR #4 y #5.

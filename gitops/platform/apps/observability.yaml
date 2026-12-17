@@ -1,0 +1,263 @@
+# Prometheus Operator, kube-state-metrics y Grafana. El Ingress solo se publica en el host del lab.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability
+spec:
+  project: platform
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 93.4.0
+    helm:
+      valuesObject:
+        fullnameOverride: idp-observability
+        defaultRules:
+          create: false
+        alertmanager:
+          enabled: false
+        nodeExporter:
+          enabled: false
+        kubeEtcd:
+          enabled: false
+        kubeControllerManager:
+          enabled: false
+        kubeScheduler:
+          enabled: false
+        kubeProxy:
+          enabled: false
+        prometheusOperator:
+          tls:
+            enabled: false
+          admissionWebhooks:
+            enabled: false
+        prometheus:
+          prometheusSpec:
+            retention: 24h
+            retentionSize: 1GB
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+          additionalServiceMonitors:
+            idp-services:
+              namespaceSelector:
+                matchNames: [apps-dev, apps-staging]
+              selector:
+                matchExpressions:
+                  - key: backstage.io/kubernetes-id
+                    operator: Exists
+              endpoints:
+                - port: http
+                  path: /metrics
+                  interval: 15s
+        grafana:
+          env:
+            GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: 'true'
+          defaultDashboardsEnabled: false
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            hosts: [grafana.localtest.me]
+          grafana.ini:
+            auth:
+              disable_login_form: true
+            auth.anonymous:
+              enabled: true
+              org_role: Viewer
+          sidecar:
+            dashboards:
+              enabled: false
+            datasources:
+              enabled: false
+          datasources:
+            idp.yaml:
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  uid: prometheus
+                  type: prometheus
+                  access: proxy
+                  url: http://idp-observability-prometheus.monitoring.svc:9090
+                  isDefault: true
+                  editable: false
+          dashboardProviders:
+            idp.yaml:
+              apiVersion: 1
+              providers:
+                - name: idp
+                  type: file
+                  editable: false
+                  allowUiUpdates: false
+                  options:
+                    path: /var/lib/grafana/idp-dashboards
+          extraConfigmapMounts:
+            - name: idp-services-dashboard
+              mountPath: /var/lib/grafana/idp-dashboards
+              configMap: idp-services-dashboard
+              readOnly: true
+        extraManifests:
+          - apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: idp-services-dashboard
+              namespace: monitoring
+            data:
+              idp-servicios.json: |
+                {
+                  "uid": "idp-servicios",
+                  "title": "Servicios IDP",
+                  "schemaVersion": 39,
+                  "refresh": "30s",
+                  "time": {
+                    "from": "now-15m",
+                    "to": "now"
+                  },
+                  "templating": {
+                    "list": [
+                      {
+                        "name": "namespace",
+                        "label": "Entorno",
+                        "type": "custom",
+                        "query": "apps-dev,apps-staging",
+                        "current": {
+                          "text": "apps-dev",
+                          "value": "apps-dev"
+                        }
+                      },
+                      {
+                        "name": "service",
+                        "label": "Servicio",
+                        "type": "query",
+                        "datasource": {
+                          "type": "prometheus",
+                          "uid": "prometheus"
+                        },
+                        "query": "label_values(app_build_info{namespace=\"$namespace\"}, service)",
+                        "refresh": 1
+                      }
+                    ]
+                  },
+                  "panels": [
+                    {
+                      "id": 1,
+                      "title": "Pods listos",
+                      "type": "timeseries",
+                      "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                      },
+                      "gridPos": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 12,
+                        "h": 8
+                      },
+                      "fieldConfig": {
+                        "defaults": {
+                          "unit": "short"
+                        },
+                        "overrides": []
+                      },
+                      "targets": [
+                        {
+                          "refId": "A",
+                          "expr": "sum(kube_pod_status_ready{namespace=\"$namespace\",pod=~\"^${service:regex}-[^-]+-[^-]+$\",condition=\"true\"})"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 2,
+                      "title": "CPU",
+                      "type": "timeseries",
+                      "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                      },
+                      "gridPos": {
+                        "x": 12,
+                        "y": 0,
+                        "w": 12,
+                        "h": 8
+                      },
+                      "fieldConfig": {
+                        "defaults": {
+                          "unit": "cores"
+                        },
+                        "overrides": []
+                      },
+                      "targets": [
+                        {
+                          "refId": "A",
+                          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"$namespace\",pod=~\"^${service:regex}-[^-]+-[^-]+$\",container=\"app\"}[$__rate_interval]))"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 3,
+                      "title": "Memoria",
+                      "type": "timeseries",
+                      "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                      },
+                      "gridPos": {
+                        "x": 0,
+                        "y": 8,
+                        "w": 12,
+                        "h": 8
+                      },
+                      "fieldConfig": {
+                        "defaults": {
+                          "unit": "bytes"
+                        },
+                        "overrides": []
+                      },
+                      "targets": [
+                        {
+                          "refId": "A",
+                          "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\",pod=~\"^${service:regex}-[^-]+-[^-]+$\",container=\"app\"})"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 4,
+                      "title": "Peticiones HTTP por segundo",
+                      "type": "timeseries",
+                      "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                      },
+                      "gridPos": {
+                        "x": 12,
+                        "y": 8,
+                        "w": 12,
+                        "h": 8
+                      },
+                      "fieldConfig": {
+                        "defaults": {
+                          "unit": "reqps"
+                        },
+                        "overrides": []
+                      },
+                      "targets": [
+                        {
+                          "refId": "A",
+                          "expr": "sum(rate(http_requests_total{namespace=\"$namespace\",service=\"$service\"}[$__rate_interval])) or (0 * sum(up{namespace=\"$namespace\",service=\"$service\"} == 1))"
+                        }
+                      ]
+                    }
+                  ]
+                }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

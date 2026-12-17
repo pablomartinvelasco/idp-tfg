@@ -11,11 +11,7 @@ despliega desde Git sobre un clúster Kubernetes local creado con Terraform.
 
 ## Estado
 
-S6 — Argo CD instalado con Terraform; Traefik, namespaces y los servicios de ejemplo
-[`svc-catalogo`](https://github.com/pablomartinvelasco/svc-catalogo) y
-[`svc-pedidos`](https://github.com/pablomartinvelasco/svc-pedidos) desplegados por GitOps en
-`apps-dev` y `apps-staging`. Detalle en
-[`docs/seguimiento.md`](docs/seguimiento.md).
+PEC3 en validación. El clúster, Argo CD, Traefik y Backstage constituyen la base verificada en PEC2. La revisión de trabajo incorpora una plantilla Go, autorización de catálogo por perfil y un dashboard de servicio en Grafana. El detalle de las pruebas realizadas y pendientes está en el [seguimiento](docs/seguimiento.md) y el [borrador de memoria de PEC3](docs/pec3.md).
 
 ## Inicio rápido
 
@@ -51,7 +47,7 @@ curl http://svc-catalogo.dev.localtest.me/api/productos   # servicio de ejemplo 
 └── docs/                    # memoria técnica: arquitectura, requisitos, ADRs, pruebas
 ```
 
-Directorio previsto en fases posteriores: `portal/` (S7). El código de cada servicio vive en su
+El código de Backstage está en `portal/` y la plantilla Go en `templates/go-service/`. El código de cada servicio vive en su
 propio repositorio `svc-<nombre>` (ADR-0001).
 
 ## Documentación

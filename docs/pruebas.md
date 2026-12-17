@@ -26,6 +26,21 @@ Una prueba solo se marca como superada tras ejecutarla y registrar su evidencia 
 
 Totales: 14 pruebas, 11 críticas. Superadas a 15/11/2026: 9 de 14 (64,3 %), 7 de 11 críticas (PA-01 a PA-06 y PA-10).
 
+## Procedimiento de PEC3 para PA-11
+
+1. Desplegar la imagen del portal que incluya la política y registrar el SHA de la imagen y la revisión GitOps.
+2. Añadir por PR una cuenta de prueba real al grupo directo developers en catalog/org.yaml, esperar a que el catálogo la procese e iniciar sesión con ella. Usar cuentas y sesiones distintas para desarrollador y administrador.
+3. En ambas sesiones, comprobar que el catálogo se abre y devuelve 200 en la API de lectura. Desde la importación de catálogo, probar la validación previa del mismo catalog-info.yaml accesible en GitHub. Revisar la respuesta del backend a POST /api/catalog/locations?dryRun=true en las herramientas de red del navegador. Se espera 403 para el desarrollador y 2xx para el administrador. El modo dryRun mantiene intacto el catálogo.
+4. Si el formulario para el desarrollador está oculto, usar la API autenticada con su sesión para enviar esa misma solicitud de validación. Guardar método, ruta, código, perfil y fecha en la evidencia. Excluir las cabeceras de autenticación y las cookies.
+5. Conservar evidencia del permiso efectivo del desarrollador para consultar el catálogo y ejecutar la plantilla. Verificar por separado el acceso de solo lectura que se haya concedido en Argo CD si se usa una cuenta de ese perfil.
+
+## Procedimiento de S13 para PA-12
+
+1. Reservar un host de laboratorio aislado, con Docker y los puertos del dominio de prueba libres. Registrar sistema, recursos, revisión GitOps publicada y SHA de la imagen del portal. Partir de un clon nuevo sin kubeconfig, estado Terraform ni datos de PostgreSQL del laboratorio anterior.
+2. Seguir la [guía de instalación](instalacion.md) y crear los secretos mediante su procedimiento documentado. Usar cuentas y valores del entorno de prueba. Registrar tiempos, resultados de los comandos y cualquier paso adicional necesario.
+3. Ejecutar make verify y conservar el código de salida, la lista de Applications Synced/Healthy y la evidencia del acceso al portal, catálogo, endpoints de dev/staging y dashboard. Volver a ejecutar el bootstrap y anotar si Terraform converge sin cambios. Los resultados de la plantilla y de los permisos de usuario se contrastan con sus respectivas pruebas de aceptación.
+4. Si el arranque falla, indicar en qué paso y si la causa pertenece al host, a una dependencia externa o al repositorio. Registrar cualquier corrección y repetir desde un entorno limpio para cerrar PA-12.
+
 ## Registro de ejecuciones
 
 | Fecha | Prueba | Resultado | Evidencia | Incidencias / correcciones |
@@ -44,6 +59,9 @@ computan en el criterio de la PEC1), pero dejan evidencia del funcionamiento de 
 
 | Fecha | Verificación | Resultado | Evidencia |
 |---|---|---|---|
+| 17/12/2026 | S9 · Validación local de la plantilla | Correcta | go vet y go test del esqueleto Go. Evaluadas expresiones de alta y recuperación de Scaffolder. Ambos overlays renderizan el hostname, selector e imagen fijada por SHA. | La ejecución de las acciones reales de GitHub queda pendiente para PA-08. |
+| 17/12/2026 | S10 · Observabilidad en kind temporal | Parcial | Dos renders idénticos de Helm para el chart 93.4.0. En kind arrancaron Prometheus Operator y kube-state-metrics. | Grafana seguía descargando la imagen y Prometheus estaba en Init:0/1 al vencer el plazo de 7 minutos. El ensayo se limpió sin cambios en el laboratorio principal. |
+| 17/12/2026 | S11 · Política de Argo CD | Correcta en el evaluador de Argo CD | Perfil developer: get en services/svc-catalogo-dev permitido. sync, create y get en platform/root denegados. | Las peticiones de API con una sesión real de cada perfil quedan pendientes para PA-11. |
 | 12/10/2026 | S4 · Bootstrap de Argo CD (`make bootstrap`, revisión de la rama de trabajo) | Correcta | `terraform apply`: 2 recursos (`helm_release.argocd` en 31 s, `helm_release.argocd_apps` en 1 s); Argo CD v3.5.5; Applications `root`, `env-namespaces` y `traefik` en `Synced`/`Healthy` |
 | 12/10/2026 | S4 · Idempotencia del bootstrap | Correcta | Segundo `make bootstrap`: `No changes`, 0 añadidos/cambiados/destruidos |
 | 12/10/2026 | S4 · Verificación funcional (`make verify`) | Correcta | Clúster 13/13 OK; plataforma 20/20 OK (Argo CD disponible, AppProjects, 3 Applications sincronizadas y sanas, namespaces adoptados por `env-namespaces`, Traefik en el nodo `ingress-ready`, Ingress publicado en 127.0.0.1, `http://argocd.localtest.me` sirve la interfaz) |

@@ -94,6 +94,13 @@ check "NO puede crear ni borrar pods" equals no can delete pods -n apps-dev
 check "NO puede modificar deployments" equals no can patch deployments.apps -n apps-staging
 check "NO es administrador del clúster" equals no can '*' '*'
 
+log "Observabilidad"
+check "observability: Synced" equals Synced jp application/observability argocd '{.status.sync.status}'
+check "observability: Healthy" equals Healthy jp application/observability argocd '{.status.health.status}'
+check "ServiceMonitor idp-services presente" kc get servicemonitor/idp-services -n monitoring
+check "Grafana publica el dashboard de servicios" bash -c \
+  "curl -fsS --max-time 10 --resolve 'grafana.localtest.me:${LAB_HTTP_PORT}:127.0.0.1' 'http://grafana.localtest.me:${LAB_HTTP_PORT}/api/dashboards/uid/idp-servicios' | grep -q 'idp-servicios'"
+
 log "Servicios (ApplicationSet services, gitops/apps)"
 check "ApplicationSet services existe" kc get applicationset/services -n argocd
 shopt -s nullglob
@@ -102,6 +109,7 @@ for overlay in "${REPO_ROOT}"/gitops/apps/*/overlays/*/; do
   svc="$(basename "$(dirname "$(dirname "${overlay}")")")"
   app="${svc}-${env}"
   tag="$(sed -nE 's/^ *newTag: *([^ ]+).*/\1/p' "${overlay}kustomization.yaml")"
+  tag="${tag//\"/}"
   check "${app}: Synced" equals Synced jp "application/${app}" argocd '{.status.sync.status}'
   check "${app}: Healthy" equals Healthy jp "application/${app}" argocd '{.status.health.status}'
   url="http://${svc}.${env}.${LAB_DOMAIN}:${LAB_HTTP_PORT}"

@@ -8,5 +8,6 @@ namespace: argocd
 resources:
   - backstage.yaml
   - namespaces.yaml
+  - observability.yaml
   - services.yaml
   - traefik.yaml
