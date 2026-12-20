@@ -1,0 +1,17 @@
+# PA-08 · alta de svc-demo con la plantilla servicio-go, 2026-12-20T17:30:15Z
+# Portal: imagen bf74ea5 (ScmAuth con ambitos minimos). Sesion: pablomartinvelasco (platform-admins)
+repositorio creado: https://github.com/pablomartinvelasco/svc-demo (PUBLIC), CI 'ci' en verde (run 50656094810)
+imagen: ghcr.io/pablomartinvelasco/svc-demo:163fa1072eec000accf77c12983b8ddcfb25abba (descarga anonima HTTP 200)
+PR de alta: pablomartinvelasco/idp-tfg#10 (base codex/pec3-validacion), ficheros: solo gitops/apps/svc-demo/** (7 ficheros, +171 lineas); fusionado como d3d46d7
+-- Applications
+NAME                   SYNC STATUS   HEALTH STATUS
+svc-demo-dev           Synced        Healthy
+svc-demo-staging       Synced        Healthy
+-- Pods
+apps-dev             svc-demo-785f89684c-w5772                           1/1     Running   0               6m26s
+apps-staging         svc-demo-7778c66cb7-nrg5c                           1/1     Running   0               6m26s
+apps-staging         svc-demo-7778c66cb7-pm4tw                           1/1     Running   0               6m26s
+-- HTTP
+dev: {"entorno":"dev","version":"163fa1072eec000accf77c12983b8ddcfb25abba"}
+staging: {"entorno":"staging","version":"163fa1072eec000accf77c12983b8ddcfb25abba"}
+-- Catalogo: component:default/svc-demo owner=group:default/equipo-catalogo; enlaces: Repositorio de codigo, Servicio en dev/staging, Argo CD (dev/staging)
