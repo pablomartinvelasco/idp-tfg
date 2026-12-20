@@ -101,6 +101,9 @@ check "ServiceMonitor idp-services presente" kc get servicemonitor/idp-services 
 check "Grafana publica el dashboard de servicios" bash -c \
   "curl -fsS --max-time 10 --resolve 'grafana.localtest.me:${LAB_HTTP_PORT}:127.0.0.1' 'http://grafana.localtest.me:${LAB_HTTP_PORT}/api/dashboards/uid/idp-servicios' | grep -q 'idp-servicios'"
 
+check "Grafana alcanza Prometheus (datasource provisionado)" bash -c \
+  "curl -fsS --max-time 15 --resolve 'grafana.localtest.me:${LAB_HTTP_PORT}:127.0.0.1' -G 'http://grafana.localtest.me:${LAB_HTTP_PORT}/api/datasources/proxy/uid/prometheus/api/v1/query' --data-urlencode 'query=up' | grep -q '\"status\":\"success\"'"
+
 log "Servicios (ApplicationSet services, gitops/apps)"
 check "ApplicationSet services existe" kc get applicationset/services -n argocd
 shopt -s nullglob
