@@ -11,7 +11,7 @@ spec:
   generators:
     - git:
         repoURL: https://github.com/pablomartinvelasco/idp-tfg.git
-        revision: codex/pec3-validacion
+        revision: main
         directories:
           - path: gitops/apps/*/overlays/*
   template:
@@ -30,7 +30,7 @@ spec:
       project: services
       source:
         repoURL: https://github.com/pablomartinvelasco/idp-tfg.git
-        targetRevision: codex/pec3-validacion
+        targetRevision: main
         path: '{{ .path.path }}'
       destination:
         server: https://kubernetes.default.svc
