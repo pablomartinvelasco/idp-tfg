@@ -1,6 +1,8 @@
 // Backend del portal de la IDP (Backstage, nuevo backend system). Ver docs/arquitectura.md §8.
 
 import { createBackend } from '@backstage/backend-defaults';
+import { platformPermissionModule } from './permissionPolicy';
+import { gitopsCatalogModule } from './gitopsCatalog';
 
 const backend = createBackend();
 
@@ -23,6 +25,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 
 // catalog plugin
 backend.add(import('@backstage/plugin-catalog-backend'));
+backend.add(gitopsCatalogModule);
 backend.add(
   import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model'),
 );
@@ -32,10 +35,7 @@ backend.add(import('@backstage/plugin-catalog-backend-module-logs'));
 
 // permission plugin
 backend.add(import('@backstage/plugin-permission-backend'));
-// See https://backstage.io/docs/permissions/getting-started for how to create your own permission policy
-backend.add(
-  import('@backstage/plugin-permission-backend-module-allow-all-policy'),
-);
+backend.add(platformPermissionModule);
 
 // search plugin
 backend.add(import('@backstage/plugin-search-backend'));

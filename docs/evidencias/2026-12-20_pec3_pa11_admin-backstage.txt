@@ -1,0 +1,6 @@
+# PA-11 · perfil administrador (sesion GitHub pablomartinvelasco), 2026-12-20T16:51:53Z
+# Portal: http://portal.localtest.me, revision GitOps 7921b5d+ (rama codex/pec3-validacion)
+# ownershipEntityRefs de la sesion: user:default/pablomartinvelasco, group:default/platform-admins
+GET  /api/catalog/entities?limit=1            -> HTTP 200
+POST /api/catalog/locations?dryRun=true       -> HTTP 201   (target: catalog/org.yaml en GitHub; dryRun no modifica el catalogo)
+# Cabeceras de autenticacion y cookies omitidas.

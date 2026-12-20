@@ -67,6 +67,10 @@ etapa 2.
 `*.localtest.me` resuelve a `127.0.0.1` mediante DNS público; sin conexión, añade
 `127.0.0.1 argocd.localtest.me` al fichero hosts (ADR-0005).
 
+### Perfil de lectura en Argo CD
+
+El bootstrap crea la cuenta local developer y le asigna lectura de Applications del proyecto services. El administrador configura su contraseña con argocd account update-password --account developer antes del primer acceso. Para comprobar un permiso, inicia sesión con esa cuenta y usa argocd account can-i get applications services/svc-catalogo-dev. La misma consulta con sync debe denegarse. La cuenta y la política se versionan. Las contraseñas y los tokens se administran fuera de Git. [Configuración de RBAC de Argo CD](https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/).
+
 ## 6. Servicios de ejemplo
 
 Argo CD despliega `svc-catalogo` y `svc-pedidos` en los dos entornos a partir de `gitops/apps`
@@ -100,6 +104,22 @@ El portal necesita un Secret `backstage-secrets` que **no está en Git**. Sin é
 Cambios en `portal/` se publican con la CI `portal` (imagen etiquetada con el SHA); el despliegue
 solo cambia al actualizar `newTag` en `gitops/platform/backstage/kustomization.yaml` mediante PR.
 
-## Pasos siguientes
+## 8. Observabilidad
 
-Observabilidad se añadirá a esta guía en la fase S10.
+Terraform autoriza el repositorio Helm de Prometheus Community en el AppProject de plataforma. Al actualizar una instalación anterior, ejecuta make bootstrap con la revisión GitOps que contiene la Application observability. Argo CD sincroniza el chart fijado en el namespace monitoring y aprovisiona el ServiceMonitor, Prometheus y Grafana.
+
+El ServiceMonitor selecciona servicios de apps-dev y apps-staging con la etiqueta backstage.io/kubernetes-id. Prometheus consulta el puerto http y la ruta /metrics. El dashboard **Servicios IDP** combina el estado de pods de kube-state-metrics, CPU y memoria del kubelet y el contador HTTP de la aplicación. La ficha de un servicio en Backstage incluye una pestaña **Métricas** con un enlace filtrado por entorno. Tras publicar una imagen de Backstage con el cambio, actualiza su SHA en GitOps. También se puede elegir el servicio y el entorno en el [dashboard de Grafana](http://grafana.localtest.me/d/idp-servicios/servicios-idp).
+
+Grafana concede acceso de lectura anónimo a los usuarios del laboratorio con acceso a su Ingress de loopback. Prometheus queda en la red del clúster. La retención del prototipo es de 24 horas, con un objetivo de tamaño de 1 GB y almacenamiento efímero. El chart prescinde de Alertmanager y de paneles y reglas preinstalados. [Chart de kube-prometheus-stack](https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/93.4.0).
+
+Para PA-09, genera varias solicitudes al servicio elegido, abre el enlace desde su ficha y comprueba que cada panel contiene datos de ese servicio y entorno. Registra la revisión de GitOps, el SHA de la imagen del portal y una captura con los filtros y los cuatro indicadores visibles. make verify comprueba la sincronización y disponibilidad del dashboard.
+
+## 9. Alta con la plantilla de Go
+
+Con la imagen actualizada de Backstage y la plantilla visible en **Crear**, selecciona **Crear servicio Go**. Elige un identificador libre con prefijo svc-, el equipo propietario y un repositorio público que puedas crear. Autoriza los permisos de GitHub que solicita Backstage para crear ese repositorio con un workflow y para proponer el PR de alta en el repositorio de plataforma.
+
+El resultado de la tarea enlaza el nuevo repositorio y el PR. Comprueba que la CI publica el SHA inicial y que GHCR permite descargar la imagen sin credenciales. Si el primer paquete quedó privado, su propietario debe cambiar su visibilidad antes de fusionar. Tras la revisión y fusión, el ApplicationSet despliega ambos entornos y el catálogo importa la ficha del directorio GitOps. Los enlaces a cada entorno y a Argo CD aparecen en la ficha cuando termina el refresco. La pestaña Métricas usa el mismo identificador que Kubernetes.
+
+Si GitHub falla después de crear el repositorio, conserva su URL y el SHA publicado. Si todavía falta el PR, vuelve a ejecutar la plantilla con el mismo identificador y repositorio y rellena **SHA inicial para retomar un alta**. La plantilla usa el repositorio existente y reintenta solo la propuesta GitOps.
+
+Para PA-08, conserva la tarea completada, la ejecución de CI, el PR fusionado, la ficha y las respuestas de ambos entornos con su SHA. Para PA-14, registra aparte si un usuario pudo completar la guía desde la interfaz.

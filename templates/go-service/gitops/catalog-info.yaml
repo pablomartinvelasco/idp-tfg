@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: Servicio Go creado mediante el portal IDP
+  annotations:
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/source-location: url:${{ values.repo }}/tree/main/
+    backstage.io/techdocs-ref: url:${{ values.repo }}/tree/main
+  links:
+    - url: ${{ values.repo }}
+      title: Repositorio de código
+    - url: http://${{ values.name }}.dev.localtest.me
+      title: Servicio en dev
+    - url: http://${{ values.name }}.staging.localtest.me
+      title: Servicio en staging
+    - url: http://argocd.localtest.me/applications/${{ values.name }}-dev
+      title: Argo CD (dev)
+    - url: http://argocd.localtest.me/applications/${{ values.name }}-staging
+      title: Argo CD (staging)
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/${{ values.owner }}

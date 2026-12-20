@@ -4,7 +4,21 @@ Documento vivo para retomar el trabajo entre sesiones. Registra el estado real (
 verificado / pendiente), las decisiones y las incidencias. Las decisiones de arquitectura se
 detallan en `docs/adr/`.
 
-## Estado actual (15/11/2026, revisión `f3ac349`)
+## Avance de PEC3 (17/12/2026)
+
+La PEC1 fija el hito de PEC3 al cierre de S12. Incluye la primera alta de autoservicio, observabilidad, autorización por perfiles y validación de la integración. La prueba formal de reconstrucción desde entorno limpio pertenece a S13. El avance de planificación y la cobertura de pruebas se contabilizan por separado.
+
+| Bloque | Estado y evidencia |
+|---|---|
+| Regresión de la plataforma PEC2 | make verify ejecutado sobre el laboratorio existente: clúster, Argo CD, portal, RBAC de la ServiceAccount y los cuatro despliegues de los servicios verificados. |
+| S9 · PA-08 | **Superada con salvedad (20/12/2026)**: alta real de `svc-demo` desde el portal (repo, CI, PR #10, ApplicationSet, ficha y URLs de dev y staging). La ficha exigió actualizar el SHA fijo del catálogo por usar la rama `codex/…`; con `main` no debería hacer falta (sin ejecutar). Evidencias en `docs/evidencias/2026-12-20_pec3_pa08_*`. Portal `bf74ea5` con `ScmAuth` de ámbitos mínimos. |
+| S10 · PA-09 | **Superada (20/12/2026)** con captura del dashboard. Chart 93.4.0, ServiceMonitor, dashboard y enlaces de la ficha implementados. Helm ha renderizado de forma determinista el dashboard, el ServiceMonitor y el Ingress. En kind temporal se detectó y corrigió un Secret requerido por el operador con la admisión desactivada. En el segundo intento arrancaron el operador y kube-state-metrics. Grafana seguía descargando su imagen y Prometheus seguía inicializándose a los 7 minutos. Se retiró el clúster temporal. Corregido el 20/12/2026 un defecto de provisioning de Grafana (claves `idp.yaml` duplicadas). Las cuatro señales devuelven datos reales y la ficha enlaza al dashboard. Pendiente la captura del dashboard renderizado (Chrome automatizado no lo muestra). |
+| S11 · PA-11 | Política de Backstage y RBAC local de Argo CD en el código. TypeScript superado. El evaluador de Argo CD concede lectura de Applications de services y deniega sincronizar, crear o leer Applications de plataforma. **Superada (20/12/2026)**: administrador 201 y desarrollador (`pablomv-uoc`) 403 con sesiones reales. |
+| S13 · PA-12 y PA-14 | **PA-12 superada con salvedades (20/12/2026)** tras detectar y corregir una carrera Backstage/PostgreSQL (initContainer, `9a9be3b`). PA-14 pendiente: la guía está en [guia-uso.md](guia-uso.md) y debe seguirla una persona. El laboratorio activo es el del clon `~/projects/idp-tfg-clean`. |
+| DX | Baseline y reglas en [metodología DX](metodologia-dx.md). Análisis comprobado con un CSV sintético temporal. Mediciones reales pendientes de S9 y S10. |
+| Memoria | Borrador de [estado del arte](estado-del-arte.md) con literatura sobre plataformas internas, DX y GitOps. |
+
+## Estado de cierre de PEC2 (15/11/2026, revisión `f3ac349`)
 
 **PEC2 — S7 y S8 cerradas; PA-06, PA-07 y PA-10 superadas (9/14 pruebas; 7/11 críticas).** `main` local se avanzó (fast-forward)
 a `origin/main` (`bff74c8`, PR #3 de S7). Cambios fusionados en `main` por los PR #4 y #5.

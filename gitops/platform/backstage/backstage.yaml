@@ -28,6 +28,22 @@ spec:
         runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+      # Backstage no se recupera si arranca antes que PostgreSQL: el proceso queda vivo con el
+      # arranque fallido y nunca llega a estar listo (visto en PA-12, 20/12/2026). Se espera a la base.
+      initContainers:
+        - name: esperar-postgres
+          image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+          command: [sh, -c, "until pg_isready -h postgres -p 5432 -U backstage; do sleep 2; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
       containers:
         - name: backstage
           image: ghcr.io/pablomartinvelasco/idp-tfg/portal
@@ -41,9 +57,11 @@ spec:
               value: "5432"
             - name: POSTGRES_USER
               value: backstage
-            # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml).
+            # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml). En la rama de validación
+            # se fija por SHA porque las URL de GitHub no resuelven ramas con «/» (codex/...); con main
+            # basta `main` y las altas aparecen sin editar este fichero.
             - name: CATALOG_GIT_REVISION
-              value: main
+              value: d3d46d71dafc1f430cdc39daa22a7fc9dd61ae54
           # POSTGRES_PASSWORD, AUTH_GITHUB_CLIENT_ID, AUTH_GITHUB_CLIENT_SECRET y GITHUB_TOKEN.
           envFrom:
             - secretRef:

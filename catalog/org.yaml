@@ -61,3 +61,10 @@ spec:
   profile:
     displayName: Pablo Martín Velasco
   memberOf: [platform-admins]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: pablomv-uoc
+spec:
+  memberOf: [developers]

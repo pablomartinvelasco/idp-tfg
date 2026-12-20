@@ -1,0 +1,10 @@
+# PA-11 · perfil desarrollador (sesion GitHub pablomv-uoc), 2026-12-20T18:04:55Z
+# Portal: http://portal.localtest.me, imagen bf74ea5, catalogo en SHA fijo (backstage.yaml)
+# ownershipEntityRefs de la sesion: user:default/pablomv-uoc, group:default/developers
+GET    /api/catalog/entities?limit=1                  -> HTTP 200
+POST   /api/catalog/locations?dryRun=true             -> HTTP 403 (NotAllowedError)   [administrador: 201, ver ..._pa11_admin-backstage.txt]
+GET    /api/scaffolder/v2/actions                     -> HTTP 200
+GET    /api/catalog/entities/by-name/template/default/servicio-go -> HTTP 200
+DELETE /api/catalog/locations/<id inexistente>        -> HTTP 403
+# Argo CD (17/12/2026, ..._pec3_argocd-rbac.txt): developer platform 403, can-i sync services/svc-catalogo-dev: no; admin: yes.
+# Cabeceras de autenticacion y cookies omitidas.

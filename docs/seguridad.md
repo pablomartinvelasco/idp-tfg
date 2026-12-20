@@ -22,14 +22,14 @@ Controles del prototipo y limitaciones que impiden considerarlo apto para produc
 | Servicios endurecidos | Pods conformes con Pod Security `restricted`: no root (65532), sin capacidades, sin escalada, raíz de solo lectura, `seccomp` por defecto, sin token de ServiceAccount; imagen distroless sin shell | `kubectl apply --dry-run=server` sin avisos `restricted` (`docs/pruebas.md`) |
 | Cadena de suministro | Imágenes base por digest; imágenes de servicio por SHA de commit (nunca `latest`); acciones de CI fijadas por SHA; `GITHUB_TOKEN` con `packages: write` solo en el job que publica | `make check` (SHA de 40 hex), workflows de `svc-*` |
 | Frontera de los servicios verificada | Una Application del proyecto `services` con destino fuera de `apps-*` se rechaza (`InvalidSpecError`) | `docs/pruebas.md` |
-| Imágenes sin credenciales en el clúster | Paquetes GHCR públicos (heredados del repositorio): sin `imagePullSecrets` | Descarga anónima HTTP 200 (`docs/pruebas.md`) |
+| Imágenes sin credenciales en el clúster | Paquetes GHCR públicos para los servicios del laboratorio, con descarga anónima | Descarga anónima HTTP 200 (`docs/pruebas.md`) |
 
-## Controles previstos
+## Controles incorporados después de S6
 
-| Control | Fase | Diseño |
+| Control | Fase | Implementación y validación |
 |---|---|---|
-| Perfiles admin / desarrollador en el portal | S11 | Grupos `platform-admins` y `developers` en el catálogo; *permission policy* en el backend de Backstage (no solo ocultar botones) |
-| RBAC de Argo CD | S11 | Admin local deshabilitado o restringido; rol de solo lectura para desarrolladores (los AppProjects ya existen desde S4) |
+| Perfiles admin / desarrollador en el portal | S11 | Grupos `platform-admins` y `developers` en el catálogo. La política de Backstage permite al desarrollador leer el catálogo y le deniega su gestión. PA-11 pendiente con las dos sesiones. |
+| RBAC de Argo CD | S11 | Cuenta local developer con inicio de sesión, token API y acceso get a las Applications del proyecto services. El administrador conserva la gestión de plataforma. Pendiente la comprobación de la API con el token del perfil. |
 | Acceso de Backstage a Kubernetes | S8 | ServiceAccount con ClusterRole de solo lectura |
 | Revisión de cambios GitOps | S9 | El alta de servicios llega como PR; protección de rama `main` |
 | Secretos de componentes | S7 | Secretos de Kubernetes creados desde `.env` por script (nunca en Git); tokens de GitHub con permisos mínimos (*fine-grained*) |
@@ -42,6 +42,6 @@ Controles del prototipo y limitaciones que impiden considerarlo apto para produc
 - Sin SSO corporativo ni gestión avanzada de secretos (fuera de alcance por la PEC1).
 - Tráfico HTTP sin TLS dentro del laboratorio (incluido el login de Argo CD).
 - Contraseña inicial de `admin` de Argo CD en el Secret `argocd-initial-admin-secret`, legible por
-  quien tenga el kubeconfig; único usuario hasta definir perfiles (S11).
+  quien tenga el kubeconfig.
 - Sin NetworkPolicies en `traefik` ni entre la plataforma y los entornos.
 - La detección de secretos de `make check` es por patrones; no sustituye a una herramienta como gitleaks.

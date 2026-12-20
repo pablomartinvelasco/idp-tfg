@@ -10,6 +10,7 @@ projects:
       - ${gitops_repo_url}
       # Charts upstream de los componentes. Se añade uno por componente en su fase.
       - https://traefik.github.io/charts
+      - https://prometheus-community.github.io/helm-charts
     destinations:
       - server: https://kubernetes.default.svc
         namespace: "*"

@@ -34,7 +34,7 @@ for overlay in "${REPO_ROOT}"/gitops/apps/*/overlays/*/; do
   rel="${overlay#"${REPO_ROOT}"/}"
   run "${rel%/}: entorno dev o staging" bash -c "[[ '$(basename "${overlay}")' =~ ^(dev|staging)$ ]]"
   run "${rel%/}: imagen fijada por SHA de commit (40 hex)" \
-    grep -qE '^ *newTag: *[0-9a-f]{40} *$' "${overlay}kustomization.yaml"
+    grep -qE '^ *newTag: *([0-9a-f]{40}|"[0-9a-f]{40}") *$' "${overlay}kustomization.yaml"
 done
 shopt -u nullglob
 
@@ -51,6 +51,10 @@ log "Versiones (versions.env como fuente única)"
 traefik_app="${REPO_ROOT}/gitops/platform/apps/traefik.yaml"
 run "chart de Traefik en GitOps = TRAEFIK_CHART_VERSION (${TRAEFIK_CHART_VERSION})" \
   grep -qE "^    targetRevision: ${TRAEFIK_CHART_VERSION//./\\.}\$" "${traefik_app}"
+
+run "chart de observabilidad en GitOps = KUBE_PROMETHEUS_STACK_CHART_VERSION (${KUBE_PROMETHEUS_STACK_CHART_VERSION})" \
+  grep -qFx "    targetRevision: ${KUBE_PROMETHEUS_STACK_CHART_VERSION}" \
+  "${REPO_ROOT}/gitops/platform/apps/observability.yaml"
 
 log "Secretos (RNF-04)"
 run ".env no versionado" bash -c "! git -C '${REPO_ROOT}' ls-files --error-unmatch .env"

@@ -1,0 +1,89 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: servicio-go
+  title: Crear servicio Go
+  description: Crea un repositorio con CI y propone su alta en dev y staging por PR.
+spec:
+  owner: group:default/platform-admins
+  type: service
+  parameters:
+    - title: Servicio
+      required: [name, owner, repoUrl]
+      properties:
+        name:
+          title: Identificador del servicio
+          type: string
+          pattern: '^svc-[a-z0-9]+(-[a-z0-9]+)*$'
+          maxLength: 40
+        owner:
+          title: Equipo propietario
+          type: string
+          enum: [equipo-catalogo, equipo-pedidos]
+        existingSha:
+          title: SHA inicial para retomar un alta
+          description: Completar solo si el repositorio ya se publicó y falta el PR de alta.
+          type: string
+          pattern: '^[0-9a-f]{40}$'
+        repoUrl:
+          title: Repositorio público de código
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            requestUserCredentials:
+              secretsKey: GITHUB_USER_TOKEN
+              additionalScopes:
+                github: [public_repo, workflow]
+  steps:
+    - id: service
+      if: ${{ not parameters.existingSha }}
+      name: Preparar código y CI
+      action: fetch:template
+      input:
+        url: ./service
+        targetPath: service
+        copyWithoutTemplating: ['.github/workflows/*', Dockerfile, '*.go', go.mod]
+        values:
+          name: ${{ parameters.name }}
+    - id: publish
+      if: ${{ not parameters.existingSha }}
+      name: Crear repositorio de servicio
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        token: ${{ secrets.GITHUB_USER_TOKEN }}
+        repoVisibility: public
+        defaultBranch: main
+        sourcePath: service
+        protectDefaultBranch: false
+    - id: gitops
+      name: Preparar el alta de GitOps
+      action: fetch:template
+      input:
+        url: ./gitops
+        targetPath: gitops
+        values:
+          name: ${{ parameters.name }}
+          owner: ${{ parameters.owner }}
+          repo: https://github.com/${{ (parameters.repoUrl | parseRepoUrl).owner }}/${{ (parameters.repoUrl | parseRepoUrl).repo }}
+          image: ghcr.io/${{ (parameters.repoUrl | parseRepoUrl).owner | lower }}/${{ (parameters.repoUrl | parseRepoUrl).repo | lower }}
+          sha: ${{ parameters.existingSha or steps.publish.output.commitHash }}
+    - id: proposal
+      name: Abrir PR de alta para revisión
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=pablomartinvelasco&repo=idp-tfg
+        token: ${{ secrets.GITHUB_USER_TOKEN }}
+        targetBranchName: codex/pec3-validacion
+        branchName: scaffold/${{ parameters.name }}
+        title: Alta GitOps de ${{ parameters.name }}
+        description: Comprueba la CI del servicio y la disponibilidad de su imagen SHA en GHCR antes de fusionar.
+        sourcePath: gitops
+        targetPath: gitops/apps/${{ parameters.name }}
+  output:
+    links:
+      - title: Repositorio del servicio
+        url: https://github.com/${{ (parameters.repoUrl | parseRepoUrl).owner }}/${{ (parameters.repoUrl | parseRepoUrl).repo }}
+      - title: PR de alta GitOps
+        url: ${{ steps.proposal.output.remoteUrl }}

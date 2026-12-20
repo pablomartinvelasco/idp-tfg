@@ -45,6 +45,12 @@ catalog:
     # CATALOG_GIT_REVISION la fija el Deployment (main; otra rama solo para probar cambios).
     - type: url
       target: https://github.com/pablomartinvelasco/idp-tfg/blob/${CATALOG_GIT_REVISION}/catalog/all.yaml
+    - type: url
+      target: https://github.com/pablomartinvelasco/idp-tfg/blob/${CATALOG_GIT_REVISION}/templates/go-service/template.yaml
+      rules:
+        - allow: [Template]
+    - type: idp-gitops-services
+      target: https://github.com/pablomartinvelasco/idp-tfg/tree/${CATALOG_GIT_REVISION}/gitops/apps
 
 # Plugin de Kubernetes (RF-05, PA-07; ADR-0008). Un único clúster: el propio donde corre el portal.
 # authProvider serviceAccount sin serviceAccountToken: el backend usa el token y la CA que el

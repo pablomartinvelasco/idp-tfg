@@ -82,7 +82,7 @@ flowchart LR
 | Argo CD | Reconciliación GitOps | Terraform `infra/terraform/bootstrap` (Helm) | `argocd` | S4 ✔ |
 | App raíz (app-of-apps) | Declara el resto de componentes de plataforma | Terraform (chart `argocd-apps`) | `argocd` | S4 ✔ |
 | Traefik | Ingress HTTP(S) hacia el portal y herramientas | Argo CD (Application `traefik`) | `traefik` | S4 ✔ |
-| kube-prometheus-stack | Prometheus, Grafana, kube-state-metrics, node-exporter | Argo CD | `monitoring` | S10 |
+| kube-prometheus-stack | Prometheus, Grafana y kube-state-metrics | Argo CD | `monitoring` | S10 |
 | Backstage + PostgreSQL | Portal, catálogo, plantillas, TechDocs | Argo CD (imagen propia de `portal/`) | `backstage` | S7 |
 | Servicios de ejemplo (2) | `svc-catalogo` y `svc-pedidos` (Go) con `/metrics` (ADR-0006) | Argo CD (ApplicationSet `services`) | `apps-dev`, `apps-staging` | S6 ✔ |
 
@@ -97,7 +97,7 @@ lo mismo (ADR-0003):
 | 1 · Clúster | Terraform (`cluster`) | `kind_cluster` | `terraform.tfstate` local |
 | 2 · Bootstrap | Terraform (`bootstrap`) + provider Helm | Release `argo-cd`, release `argocd-apps` (app raíz y AppProjects) | `terraform.tfstate` local |
 | 3 · Plataforma | Argo CD (app-of-apps) | Traefik, monitorización, Backstage, namespaces de entorno | Git (`gitops/platform`) |
-| 4 · Servicios | Argo CD (ApplicationSet) | Deployment, Service e Ingress de cada servicio y entorno (ServiceMonitor en S10) | Git (`gitops/apps`) |
+| 4 · Servicios | Argo CD (ApplicationSet) | Deployment, Service e Ingress de cada servicio y entorno | Git (`gitops/apps`) |
 
 Argo CD **no** se gestiona a sí mismo: su versión y configuración las define Terraform. Se descarta
 el patrón *self-managed* porque Terraform y Argo CD se disputarían el mismo release (ADR-0003).
@@ -175,7 +175,7 @@ gitops/
 │   └── apps/                    # S4 ✔  Applications de plataforma: traefik, env-namespaces
 └── apps/                        # S6 ✔  un directorio por servicio (svc-catalogo, svc-pedidos)
     └── <servicio>/
-        ├── base/                # Deployment, Service, Ingress (ServiceMonitor en S10)
+        ├── base/                # Deployment, Service e Ingress
         └── overlays/{dev,staging}/   # namespace, réplicas, APP_ENV, hostname, etiqueta de imagen
 ```
 
@@ -244,9 +244,9 @@ plataforma aprueba) sin automatizaciones adicionales, y deja trazabilidad en Git
   (estado de pods; ServiceAccount de solo lectura, ADR-0009), integración con Argo CD (estado de sync) y
   enlaces/paneles de Grafana por anotación.
 - Autenticación y permisos: proveedor de identidad y *permission policy* en backend con dos
-  grupos, `platform-admins` y `developers` (O7). Decisión en ADR-0007; la política de permisos es hoy *allow-all* (separación por perfil pendiente, S11).
+  grupos, `platform-admins` y `developers` (O7). Decisión inicial en ADR-0007 y política de catálogo implementada en ADR-0010. PA-11 queda pendiente de prueba con dos perfiles.
 
-## 9. Observabilidad (previsto S10)
+## 9. Observabilidad
 
 | Indicador (O6) | Fuente | Métrica base |
 |---|---|---|
@@ -301,5 +301,5 @@ que los servicios expongan `/metrics` (S6).
 - Verificado con `make verify` (0 fallos): clúster, Argo CD, Traefik, namespaces, los 4 servicios,
   el portal (login con GitHub, sin invitado) y los permisos de solo lectura de su ServiceAccount.
 - PA-06 y PA-07 superadas desde el portal y PA-10 (sin credenciales en Git) superada; 9 de 14 pruebas y 7 de 11 críticas (`docs/pruebas.md`).
-- Pendiente: permisos por perfil (hoy *allow-all*), enlace a Argo CD, plantilla, observabilidad.
+- En PEC3 se implementan la autorización por perfil, la plantilla y la observabilidad. El seguimiento recoge las pruebas pendientes de la integración.
 - Justificación y fuentes de verdad en [ingenieria.md](ingenieria.md).

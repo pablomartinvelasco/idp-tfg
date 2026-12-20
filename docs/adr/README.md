@@ -14,3 +14,4 @@ sustituye por otro que lo referencie.
 | [0007](0007-autenticacion-permisos-portal.md) | Autenticación del portal con GitHub y perfiles en el catálogo | Aceptado | 12/10/2026 |
 | [0008](0008-backstage-frente-a-alternativas.md) | Backstage frente a portal propio o solución gestionada | Aceptado | 15/11/2026 |
 | [0009](0009-acceso-kubernetes-solo-lectura.md) | Acceso de solo lectura del portal a Kubernetes | Aceptado | 15/11/2026 |
+| [0010](0010-alta-y-permisos-del-catalogo.md) | Alta por PR y autorización del catálogo | Aceptado | 17/12/2026 |
