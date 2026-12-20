@@ -16,22 +16,22 @@ Cada PR introduce un directorio de servicio en GitOps. Al fusionarlo, el Applica
 
 **Autorización.** Backstage obtiene el perfil a partir de los grupos de rol del catálogo y aplica la decisión en su API. Los administradores pueden gestionar ubicaciones y entidades. El desarrollador consulta el catálogo y solicita altas con la plantilla. El PR sigue siendo el control de aprobación del despliegue. En Argo CD, la cuenta local de desarrollador puede leer las Applications del proyecto services. La prueba PA-11 compara una operación administrativa autorizada con la misma operación solicitada por un desarrollador. [Procedimiento PA-11](pruebas.md#procedimiento-de-pec3-para-pa-11).
 
-## Evidencias y validación pendiente
+## Evidencias y validación
 
-| Comprobación | Resultado en esta revisión de trabajo |
+| Comprobación | Resultado a 20/12/2026 |
 |---|---|
-| Regresión de la plataforma PEC2 | make verify completado en el laboratorio existente antes de incorporar las funciones de PEC3. |
-| Manifiestos, Terraform y scripts | make check completado. Kustomize renderiza los dos overlays generados con una SHA de prueba, el host y los selectores esperados. |
-| Esqueleto Go | go vet y go test superados en el contenedor fijado para el esqueleto. Las expresiones de alta y recuperación de Scaffolder se evaluaron localmente. |
-| RBAC de Argo CD | El evaluador de Argo CD permite leer Applications de services y deniega sincronizar, crear y leer Applications de plataforma. |
-| Backstage | Instalación de dependencias con lockfile inmutable y verificación TypeScript superadas. |
-| S9 · PA-08 | Pendiente validar un alta completa con cuentas reales de GitHub, CI de servicio, PR fusionado, descubrimiento y HTTP en ambos entornos. |
-| S10 · PA-09 | Helm ha renderizado de forma determinista el ServiceMonitor, dashboard e Ingress. En kind arrancaron el operador y kube-state-metrics. Grafana y Prometheus seguían iniciándose cuando se agotó la espera del ensayo. La prueba desde la ficha con las cuatro series reales queda pendiente. |
-| S11 · PA-11 | Política implementada. Pendiente conservar las respuestas de las dos cuentas sobre la imagen del portal que incluya el cambio. |
-| S13 · PA-12 y PA-14 | Pendientes la reconstrucción completa desde un clon nuevo y la prueba de uso de la guía. |
+| Regresión de la plataforma PEC2 | `make verify` completado en el laboratorio existente antes de incorporar PEC3. |
+| Manifiestos, Terraform y scripts | `make check` correcto. |
+| S9 · PA-08 | **Superada con salvedad.** Alta real de `svc-demo`: repositorio, CI, PR #10 (solo `gitops/apps/svc-demo/**`), Applications `Synced`/`Healthy` y ficha. La ficha exigió actualizar el SHA fijo del catálogo. |
+| S10 · PA-09 | **Superada.** Dashboard con los cuatro indicadores y datos reales desde la ficha. Defecto de provisioning de Grafana corregido. |
+| S11 · PA-11 | **Parcial.** Argo CD (200/403) y administrador del portal (200/201) verificados; falta la sesión de `pablomv-uoc`. |
+| S13 · PA-12 | **Superada con salvedades.** Segunda ejecución desde clon limpio correcta tras corregir una carrera Backstage/PostgreSQL. |
+| S13 · PA-14 | Pendiente: una persona debe seguir [la guía de uso](guia-uso.md). |
+
+Cobertura: 12 de 14 pruebas (85,7 %), 10 de 11 críticas.
 
 ## Evaluación de experiencia de desarrollo
 
-El experimento compara alta, diagnóstico y consulta de métricas mediante herramientas directas y mediante la IDP. Cada par mantiene la tarea, los permisos y el resultado final. El protocolo separa tiempo activo de esperas de CI o reconciliación, cuenta acciones y cambios de herramienta y conserva los fallos en el registro. Las diferencias de medianas se calculan sobre pares exitosos en ambos recorridos y se informa también la tasa de éxito. Los scripts se han comprobado con datos sintéticos. Las mediciones reales siguen pendientes. [Protocolo DX](metodologia-dx.md).
+El experimento compara alta, diagnóstico y consulta de métricas mediante herramientas directas y mediante la IDP. Cada par mantiene la tarea, los permisos y el resultado final. El protocolo separa tiempo activo de esperas de CI o reconciliación, cuenta acciones y cambios de herramienta y conserva los fallos en el registro. Las diferencias de medianas se calculan sobre pares exitosos en ambos recorridos y se informa también la tasa de éxito. Los scripts se han comprobado con datos sintéticos. Las mediciones reales siguen pendientes. [Protocolo DX](metodologia-dx.md), [plan de ejecución](dx/plan-ejecucion.md) y [guía manual](guia-manual.md).
 
 El marco de evaluación se apoya en la literatura sobre plataformas internas, SPACE y Developer Experience, y sitúa los mecanismos de reconciliación y deriva en la literatura de GitOps. [Estado del arte](estado-del-arte.md).
