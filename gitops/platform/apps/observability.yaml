@@ -73,7 +73,7 @@ spec:
             datasources:
               enabled: false
           datasources:
-            idp.yaml:
+            datasources.yaml:
               apiVersion: 1
               datasources:
                 - name: Prometheus
@@ -84,7 +84,7 @@ spec:
                   isDefault: true
                   editable: false
           dashboardProviders:
-            idp.yaml:
+            dashboardproviders.yaml:
               apiVersion: 1
               providers:
                 - name: idp
