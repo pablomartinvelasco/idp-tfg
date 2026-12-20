@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: svc-demo
+  description: Servicio Go creado mediante el portal IDP
+  annotations:
+    backstage.io/kubernetes-id: svc-demo
+    backstage.io/source-location: url:https://github.com/pablomartinvelasco/svc-demo/tree/main/
+    backstage.io/techdocs-ref: url:https://github.com/pablomartinvelasco/svc-demo/tree/main
+  links:
+    - url: https://github.com/pablomartinvelasco/svc-demo
+      title: Repositorio de código
+    - url: http://svc-demo.dev.localtest.me
+      title: Servicio en dev
+    - url: http://svc-demo.staging.localtest.me
+      title: Servicio en staging
+    - url: http://argocd.localtest.me/applications/svc-demo-dev
+      title: Argo CD (dev)
+    - url: http://argocd.localtest.me/applications/svc-demo-staging
+      title: Argo CD (staging)
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/equipo-catalogo
