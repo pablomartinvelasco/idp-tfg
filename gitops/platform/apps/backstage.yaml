@@ -8,7 +8,7 @@ spec:
   project: platform
   source:
     repoURL: https://github.com/pablomartinvelasco/idp-tfg.git
-    targetRevision: codex/pec3-validacion
+    targetRevision: main
     path: gitops/platform/backstage
   destination:
     server: https://kubernetes.default.svc
