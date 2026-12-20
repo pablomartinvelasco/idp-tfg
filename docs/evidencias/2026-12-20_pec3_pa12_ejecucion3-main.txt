@@ -1,0 +1,12 @@
+# PA-12 · ejecucion 3 sobre main (b9ac99a), clon limpio, 2026-12-20T18:20:19Z
+# Tras fusionar PEC3 (PR #11, #12, #13). LAB_GITOPS_REVISION=main, CATALOG_GIT_REVISION=main, sin referencias a codex/* en gitops/ ni templates/.
+make down                       -> laboratorio anterior destruido
+git clone -b main ...           -> HEAD b9ac99a, sin .tools/.kube/estado Terraform
+make up                         -> EXIT 0 en 262 s (caché de Docker caliente)
+make verify                     -> exit 0, 82 comprobaciones OK, 21 s
+make bootstrap (2.a vez)        -> No changes (0 added, 0 changed, 0 destroyed)
+Applications (11)               -> todas Synced/Healthy; root, backstage con targetRevision=main
+portal                          -> HTTP 200
+svc-demo-dev / svc-demo-staging -> responden entorno y version 163fa1072eec...
+catalogo (BD del portal)        -> component:default/{portal,svc-catalogo,svc-demo,svc-pedidos} sin editar ningun SHA
+# Ejecucion previa descartada: main aun apuntaba a codex/pec3-validacion en apps backstage/services y en la plantilla (corregido en PR #13).

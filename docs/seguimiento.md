@@ -109,3 +109,8 @@ Localizadas en la inspección inicial (12/10/2026):
 | 15/11/2026 | Un `git add -A` incluyó los worktrees de `.claude/` como enlaces en un commit de rama | `.claude/` sin ignorar | Retirados en un commit posterior y `.claude/worktrees/` añadido a `.gitignore`; sin contenido expuesto |
 | 15/11/2026 | `make verify` fallaba en intermitencia: Applications `Unknown`, ApplicationSet con error y Argo CD sin responder | (1) CoreDNS no resolvía `github.com` durante unos minutos (`i/o timeout` contra el resolvedor del host), con la consiguiente imposibilidad de Argo CD de leer Git; (2) el pod `argocd-server` dejó de ser alcanzable desde otros pods (Traefik) aunque seguía sano. La causa raíz de ambos no está determinada | Se recuperaron solos (1) o recreando el pod `argocd-server` (2); se forzó el refresco de las Applications. `make verify` 69/69 después. A vigilar en PA-12 |
 | 15/11/2026 | El test E2E fallaba | Aserción sobre un texto inexistente | Corregida (ver `docs/pruebas.md`) |
+
+
+## Cierre PEC3 (20/12/2026)
+
+Rama fusionada en `main` (PR #11, #12, #13). PA-12 repetida sobre `main` desde clon limpio: superada (evidencia ejecucion3). Laboratorio activo: `~/projects/idp-tfg-main` (kubeconfig propio). 13/14 pruebas, 11/11 críticas; pendientes PA-14 y las mediciones DX humanas.
