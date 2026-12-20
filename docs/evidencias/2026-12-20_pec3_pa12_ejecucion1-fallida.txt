@@ -1,0 +1,26 @@
+# PA-12 · reconstruccion desde clon nuevo
+inicio: 2026-12-20T17:36:03Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; WSL mem: 9 GiB; docker Docker 29.9.0
+revision GitOps publicada: e26da154a98858790325fa97f1c90fa4bf8e1345
+imagen portal: bf74ea5f5bddcac1b722618de4fcb44e5bef2edf
+make down: 32 s
+clon: 1 s, HEAD e26da15, sin .env/.tools/.kube: 0 presentes
+make tools: 10 s
+make check: 8 s
+make up: exit 2, 678 s
+--- fallo: Backstage arranco antes que PostgreSQL (ECONNREFUSED 10.96.205.8:5432 entre 17:39:41 y 17:40:14), el arranque fallo pero el proceso siguio vivo; la Application backstage quedo Progressing y make up agoto la espera de Healthy
+--- salida de make up (fin):
+application.argoproj.io/svc-pedidos-staging condition met
+application.argoproj.io/traefik condition met
+timed out waiting for the condition on applications/backstage
+timed out waiting for the condition on applications/env-namespaces
+timed out waiting for the condition on applications/observability
+timed out waiting for the condition on applications/root
+timed out waiting for the condition on applications/svc-catalogo-dev
+timed out waiting for the condition on applications/svc-catalogo-staging
+timed out waiting for the condition on applications/svc-demo-dev
+timed out waiting for the condition on applications/svc-demo-staging
+timed out waiting for the condition on applications/svc-pedidos-dev
+timed out waiting for the condition on applications/svc-pedidos-staging
+timed out waiting for the condition on applications/traefik
+make: *** [Makefile:29: up] Error 1
