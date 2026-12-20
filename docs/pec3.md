@@ -24,11 +24,11 @@ Cada PR introduce un directorio de servicio en GitOps. Al fusionarlo, el Applica
 | Manifiestos, Terraform y scripts | `make check` correcto. |
 | S9 · PA-08 | **Superada con salvedad.** Alta real de `svc-demo`: repositorio, CI, PR #10 (solo `gitops/apps/svc-demo/**`), Applications `Synced`/`Healthy` y ficha. La ficha exigió actualizar el SHA fijo del catálogo. |
 | S10 · PA-09 | **Superada.** Dashboard con los cuatro indicadores y datos reales desde la ficha. Defecto de provisioning de Grafana corregido. |
-| S11 · PA-11 | **Parcial.** Argo CD (200/403) y administrador del portal (200/201) verificados; falta la sesión de `pablomv-uoc`. |
+| S11 · PA-11 | **Superada.** Argo CD 200/403; portal: administrador 201 y desarrollador (`pablomv-uoc`) 403. |
 | S13 · PA-12 | **Superada con salvedades.** Segunda ejecución desde clon limpio correcta tras corregir una carrera Backstage/PostgreSQL. |
 | S13 · PA-14 | Pendiente: una persona debe seguir [la guía de uso](guia-uso.md). |
 
-Cobertura: 12 de 14 pruebas (85,7 %), 10 de 11 críticas.
+Cobertura: 13 de 14 pruebas (92,9 %), 11 de 11 críticas.
 
 ## Evaluación de experiencia de desarrollo
 
