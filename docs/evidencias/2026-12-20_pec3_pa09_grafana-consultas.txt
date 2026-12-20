@@ -1,0 +1,14 @@
+# PA-09 · consultas a Prometheus a traves de Grafana (datasource provisionado), 2026-12-20T16:42:21Z
+# revision GitOps: c478d5d; namespace=apps-staging service=svc-catalogo
+== sum(kube_pod_status_ready{namespace="apps-staging",pod=~"^svc-catalogo-[^-]+-[^-]+$",condition="true"})
+
+{} 2
+== sum(rate(container_cpu_usage_seconds_total{namespace="apps-staging",pod=~"^svc-catalogo-[^-]+-[^-]+$",container="app"}[2m]))
+
+{} 0.0009665151159053177
+== sum(container_memory_working_set_bytes{namespace="apps-staging",pod=~"^svc-catalogo-[^-]+-[^-]+$",container="app"})
+
+{} 32276480
+== sum(rate(http_requests_total{namespace="apps-staging",service="svc-catalogo"}[2m]))
+
+{} 0.37997836946572006

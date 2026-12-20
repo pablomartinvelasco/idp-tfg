@@ -1,0 +1,8 @@
+2026-12-17T14:02:37.197580+00:00
+admin service HTTP 200
+admin platform HTTP 200
+admin can-i sync services/svc-catalogo-dev: yes
+developer service HTTP 200
+developer platform HTTP 403
+developer can-i sync services/svc-catalogo-dev: no
+developer token deletion HTTP 200

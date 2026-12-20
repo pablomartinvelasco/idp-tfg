@@ -11,3 +11,17 @@ Noda y colaboradores articulan la experiencia del desarrollador en torno a los c
 ## GitOps
 
 Beetz y Harrer sitúan GitOps en la evolución de las prácticas DevOps y describen cómo Git y la reconciliación declarativa estructuran las operaciones. En el prototipo, una revisión Git identifica el cambio deseado y Argo CD converge hacia él. La trazabilidad se comprueba observando qué revisión llega al clúster (PA-04), la reversibilidad mediante un revert (PA-05) y la corrección de deriva mediante una modificación controlada (PA-13). Una publicación técnica sobre despliegues Kubernetes describe una cadena similar con Helm, GitHub Actions y Argo CD. Estas referencias justifican observar el comportamiento del sistema además de verificar su instalación. [Beetz y Harrer, GitOps: The Evolution of DevOps?, IEEE Software (2022)](https://ieeexplore.ieee.org/document/9565152/). [Streamlining Kubernetes Deployments through GitOps Methodologies, IEEE SCEECS (2025)](https://ieeexplore.ieee.org/document/10941164/).
+
+## Fundamentos adicionales (pendiente de verificación bibliográfica por el autor)
+
+Esta sección completa el apartado anterior con referencias académicas y de la industria que sitúan el diseño del prototipo. Las entradas deben contrastarse con la fuente original antes de entrar en la memoria final (año, edición y páginas).
+
+- **Entrega continua e infraestructura como código.** Humble y Farley (*Continuous Delivery*, Addison-Wesley, 2010) fundamentan la tubería de despliegue repetible que el prototipo materializa con CI de servicio, imágenes inmutables fijadas por SHA y reconciliación. Forsgren, Humble y Kim (*Accelerate*, IT Revolution, 2018) relacionan prácticas técnicas con métricas de entrega (frecuencia, plazo, fallos y recuperación), marco que sitúa la pregunta sobre el valor de la plataforma.
+- **Plataforma como producto y carga cognitiva.** Skelton y Pais (*Team Topologies*, IT Revolution, 2019) formulan la plataforma como servicio interno que reduce la carga cognitiva de los equipos de flujo. Este es el criterio que el experimento de DX intenta observar con fricción medible (acciones, cambios de herramienta y reintentos) en lugar de asumirlo.
+- **Plataformas en la industria.** El *CNCF Platforms White Paper* (CNCF TAG App Delivery, 2023) describe capacidades, interfaces y atributos de una plataforma interna; sirve de lista de contraste para el alcance acotado del prototipo (catálogo, autoservicio, observabilidad y permisos).
+- **Principios de GitOps.** *OpenGitOps Principles v1.0.0* (OpenGitOps, proyecto de la CNCF) establece los cuatro principios (declarativo, versionado e inmutable, extracción automática, reconciliación continua) frente a los que se contrasta la propiedad de recursos entre Terraform y Argo CD (ADR-0003).
+- **Orquestación.** Burns, Grant, Oppenheimer, Brewer y Wilkes (*Borg, Omega, and Kubernetes*, ACM Queue, 2016) explican el modelo declarativo de control por reconciliación que subyace tanto a Kubernetes como a Argo CD.
+
+### Límites de la revisión
+
+La literatura académica sobre portales internos es reciente y heterogénea, y gran parte de la evidencia sobre su efecto proviene de encuestas o literatura gris. Por eso el TFG no asume el beneficio de la plataforma: lo contrasta con un experimento local de tamaño reducido, cuyas conclusiones se limitan a ese contexto.
