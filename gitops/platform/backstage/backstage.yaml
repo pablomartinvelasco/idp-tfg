@@ -41,9 +41,10 @@ spec:
               value: "5432"
             - name: POSTGRES_USER
               value: backstage
-            # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml).
+            # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml). Sigue la misma rama que
+            # Argo CD (LAB_GITOPS_REVISION) para que las altas por PR aparezcan sin editar este fichero.
             - name: CATALOG_GIT_REVISION
-              value: 45e997bba7a681f41e8e33a73f45855e616297e4
+              value: codex/pec3-validacion
           # POSTGRES_PASSWORD, AUTH_GITHUB_CLIENT_ID, AUTH_GITHUB_CLIENT_SECRET y GITHUB_TOKEN.
           envFrom:
             - secretRef:
