@@ -57,11 +57,11 @@ spec:
               value: "5432"
             - name: POSTGRES_USER
               value: backstage
-            # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml). En la rama de validación
-            # se fija por SHA porque las URL de GitHub no resuelven ramas con «/» (codex/...); con main
-            # basta `main` y las altas aparecen sin editar este fichero.
+            # Revisión de idp-tfg de la que se lee el catálogo (catalog/all.yaml). Sigue `main`, así que las
+            # altas aparecen sin editar este fichero. (Una rama con «/» como codex/... no se resuelve en las
+            # URL de GitHub: para validar en una rama hay que fijar un SHA.)
             - name: CATALOG_GIT_REVISION
-              value: d3d46d71dafc1f430cdc39daa22a7fc9dd61ae54
+              value: main
           # POSTGRES_PASSWORD, AUTH_GITHUB_CLIENT_ID, AUTH_GITHUB_CLIENT_SECRET y GITHUB_TOKEN.
           envFrom:
             - secretRef:
